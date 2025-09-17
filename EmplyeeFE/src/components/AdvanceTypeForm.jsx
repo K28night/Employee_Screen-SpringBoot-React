@@ -4,13 +4,35 @@ import '../style/AdvanceTypeForm.css';
 import { FaSave} from "react-icons/fa";
 import { MdOutlineCancel } from "react-icons/md";
 import { IoNotificationsSharp } from "react-icons/io5";
-function AdvanceTypeForm({ toggleForm }) {
+import axios from 'axios';
+function AdvanceTypeForm({ toggleForm,data }) {
 
+    const [position, setPosition] = useState({ x: 355, y: 43 });
+    const dragging = useRef(false);
+    const offset = useRef({ x: 0, y: 0 });
+
+  const handleMouseDown = (e) => {
+    dragging.current = true;
+    offset.current = {
+      x: e.clientX - position.x,
+      y: e.clientY - position.y,
+    };
+  };
+
+  const handleMouseMove = (e) => {
+    if (dragging.current) {
+      setPosition({
+        x: e.clientX - offset.current.x,
+        y: e.clientY - offset.current.y,
+      });
+    }
+  };
+const handleMouseUp = () => {
+    dragging.current = false;
+  };
    
  const codeInputRef = useRef(null);
  useEffect(() => {
-        // to focus the control to code inpout box in react
-        // 
          codeInputRef.current?.focus();
         }, []);
 
@@ -21,13 +43,54 @@ function AdvanceTypeForm({ toggleForm }) {
     recoveryHead: "",
     description: "",
     activeDate: new Date().toISOString().split('T')[0], // sets today's date
+    status: 'ENTRY',
+    date: new Date().toISOString().split('T')[0],
   });
     // const [isOpenForm, setIsOpenForm] = useState(true);
-    const [touched, setTouched] = useState({});
+    const [isVarified, setIsVarified] = useState(false);
+    const [salaryHeads, setSalaryHead] = useState([]);
+    useEffect(() => {
+  if (data) {
+    setForm(() => ({
+        code: data.code,
+        shortName: data.shortName,
+        name: data.name,
+        recoveryHead: data.recoveryHead,
+        description: data.description,
+        activeDate: data.activeDate,
+        status: data.status,
+        date: data.date,
+      // ... any other fields
+    }));
+    setIsVarified(data.status === "VERIFIED");
+  }
+   axios.get("http://localhost:9082/getAllSalaryHead")
+        .then((res) => setSalaryHead(res.data))
+        .catch(console.error);
+    
+}, [data]);
+
+
     const [errors, setErrors] = useState({});
     const [notOpen, setNotOpen] = useState(false);
     
-
+    const validateEach = (name,value) => {
+    const newErrors = {};
+    if(value.trim() === "") {
+        newErrors[name] = `${name.charAt(0).toUpperCase() + name.slice(1)} is required.`;
+    } 
+    else {
+    if (name === "code") {
+        if (/\s/.test(value)) {
+            newErrors.code = "Code must not contain spaces.";
+        } else if (/[a-z]/.test(value)) {
+            newErrors.code = "Lowercase letters are not allowed.";
+        }
+    } 
+    }
+     setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+    }
     const validate = (form) => {
     const newErrors = {};
 
@@ -38,12 +101,11 @@ function AdvanceTypeForm({ toggleForm }) {
     } else if (/[a-z]/.test(form.code)) {
       newErrors.code = "Lowercase letters are not allowed.";
     }
-
     if (!form.name) newErrors.name = "Name is required.";
     if (!form.shortName) newErrors.shortName = "Short Name is required.";
     if (!form.recoveryHead) newErrors.recoveryHead = "Recovery Head is required.";
     if (!form.description) newErrors.description = "Description is required.";
-
+    // alert(JSON.stringify(newErrors));
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -53,8 +115,8 @@ function AdvanceTypeForm({ toggleForm }) {
     const updatedForm = { ...form, [name]: value };
 
   setForm(updatedForm);
-   setTouched((prev) => ({ ...prev, [name]: true }));
-  validate(updatedForm); // ✅ Pass the latest values
+  
+  validateEach(name,value); // ✅ Pass the latest values
   };
 
 //   const handleBlur = (e) => {
@@ -65,11 +127,54 @@ function AdvanceTypeForm({ toggleForm }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (validate()) {
-      alert("Form submitted successfully!");
-      // Handle submit
+    // if (data) {
+    //     form.code=data.code;
+    //     form.name=data.name;
+    //     form.shortName=data.shortName;
+    //     form.recoveryHead=data.recoveryHead;
+    //     form.description=data.description;
+    //     form.activeDate=data.activeDate;
+    //     form.status=data.status;
+    //     form.date=data.date;
+    // }
+    if (validate(form)) {
+       if(data){
+      if (data) {
+    try {
+        const response =axios.put(`http://localhost:9082/updateAdvanceType/${data.id}`, {
+            code: form.code,
+            name: form.name,
+            date: form.date,
+            shortName: form.shortName,
+            recoveryHead: form.recoveryHead,
+            description: form.description,
+            activeDate: form.activeDate,
+            status: form.status,
+        });
+        console.log(response.data);
+    } catch (error) {
+        console.error("Error updating advance type:", error);
     }
-    toggleForm();
+        alert(`Form Updation successfully!${data.id}`);
+       }
+    }else{
+      axios.post('http://localhost:9082/saveAdvanceType',{
+        code: form.code,
+        name: form.name,
+        date: form.date,
+        shortName: form.shortName,
+        recoveryHead: form.recoveryHead,
+        description: form.description,
+        activeDate: form.activeDate,
+        status: form.status , // Or just boolean true/false
+});
+      
+      alert("Form insertion successfully!");
+}
+      // Handle submit
+      toggleForm();
+    }
+    
   };
 
   const handleClear = () => {
@@ -80,15 +185,34 @@ function AdvanceTypeForm({ toggleForm }) {
       recoveryHead: "",
       description: "",
     });
-    setTouched({});
+    data=null;
     setErrors({});
   };
 
   return (
-<div className="modal">
-
-  <div className="modal-content">
-    <div className="modal-header">
+<div className="modal"> 
+    <div className="modal-content"
+   
+       style={{
+        left: position.x,
+        top: position.y,
+       
+        userSelect: 'none',
+      }}
+  
+    >
+    <div className="modal-header"
+     onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+      style={ {cursor: dragging.current ? 'grabbing' : 'grab'}}
+    >
+        {/* <div className={`slide-container ${showSearch ? 'show' : 'hide'}`}>
+        
+      <Search/>
+        
+        </div> */}
     <div className="h3">Advance Type</div>
     <div className="header-icons">
        <div className="notifications" onMouseEnter={() => setNotOpen(!notOpen)} onMouseLeave={() => setNotOpen(!notOpen)}>
@@ -117,11 +241,12 @@ function AdvanceTypeForm({ toggleForm }) {
             value={form.code}
             onChange={handleChange}
             autoComplete="off"
+            disabled={isVarified} 
           />
         </div>
         </div>
         <div className="main-error">
-         {touched.code && errors.code && (
+         { errors.code && (
             <div className="error">{errors.code}</div>
           )}
           </div>
@@ -138,12 +263,12 @@ function AdvanceTypeForm({ toggleForm }) {
             name="name"
             value={form.name}
             onChange={handleChange}
-            
+            disabled={isVarified} 
           />
           </div>
           </div>
           <div className="main-error">
-          {touched.name && errors.name && (
+          { errors.name && (
             <div className="error">{errors.name}</div>
           )}
         </div>
@@ -160,12 +285,12 @@ function AdvanceTypeForm({ toggleForm }) {
             name="shortName"
             value={form.shortName}
             onChange={handleChange}
-            
+            disabled={isVarified} 
           />
             </div>
             </div>
             <div className="main-error">
-          {touched.shortName && errors.shortName && (
+          {errors.shortName && (
             <div className="error">{errors.shortName}</div>
           )}
         </div>
@@ -181,15 +306,19 @@ function AdvanceTypeForm({ toggleForm }) {
             name="recoveryHead"
             value={form.recoveryHead}
             onChange={handleChange}
-            
+            disabled={isVarified} 
           >
             <option value=""></option>
-            <option value="Advance Recovery">Advance Recovery</option>
+            {salaryHeads.map((head) => (
+                <option key={head.id} value={head.name}>
+                {head.name}
+              </option>
+            ))}
           </select>
             </div>
             </div>
             <div className="main-error">
-          {touched.recoveryHead && errors.recoveryHead && (
+          { errors.recoveryHead && (
             <div className="error">{errors.recoveryHead}</div>
           )}
         </div>
@@ -207,11 +336,12 @@ function AdvanceTypeForm({ toggleForm }) {
             onChange={handleChange}
             rows="1"
             cols="1"
+            disabled={isVarified} 
           />
             </div>
             </div>
             <div className="main-error">
-          {touched.description && errors.description && (
+          { errors.description && (
             <div className="error">{errors.description}</div>
           )}
         </div>
@@ -228,6 +358,7 @@ function AdvanceTypeForm({ toggleForm }) {
             name="activeDate"
             value={form.activeDate}
             onChange={handleChange}
+            disabled={isVarified} 
           />
         </div>
       </div>
@@ -237,21 +368,26 @@ function AdvanceTypeForm({ toggleForm }) {
         <label>Authorization</label>
         <div className="input authorization">
           <select
-          id='authorization'
-            name="authorization"
-            value={form.authorization}
+          id='status'
+            name="status"
+            value={form.status}
             onChange={handleChange}
+            disabled={isVarified} 
           >
-            <option value="ENTRY" >ENTRY</option>
-            <option value="MANAGER">MANAGER</option>
+            {isVarified && <option value="VERIFIED">VERIFIED:{data.date}</option>}
+            {data &&!isVarified && <option value="ENTRY" >ENTRY:{data ? data.date : form.date}</option>}
+            {data &&!isVarified && <option value="VERIFIED">VERIFIED:</option>}
+            {/* <option value="ENTRY" >ENTRY:{data ? data.date : form.date}</option> */}
+            {!data &&(<> <option value="ENTRY" >ENTRY:{data && data.date}</option>
+            <option value="VERIFIED">VERIFIED:</option></>)}
           </select>
         </div>
       </div>
     </div>
 
     <div className="form-buttons">
-      <button className="save-btn" onClick={handleSubmit}><FaSave size={20}  /></button>
-      <button className="cancel-btn" onClick={handleClear}><MdOutlineCancel  size={20}  /></button>
+      <button className="save-btn" disabled={isVarified}  style={{ outline: 'none'}} onClick={handleSubmit}><FaSave size={20}  /></button>
+      <button className="cancel-btn" disabled={isVarified}  style={{ outline: 'none'}} onClick={handleClear}><MdOutlineCancel  size={20} /></button>
     </div>
   </div>
   {/* {isOpenForm && (<div className="modal-backdrop"><AdvanceTypeForm /></div>

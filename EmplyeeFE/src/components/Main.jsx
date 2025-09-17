@@ -13,22 +13,22 @@ function Main ({ toggleForm }){
   return (
     <div className="main-container">
           <div className="form-actions">
-            <button type="submit" disabled> <FaSave size={20} style={{ marginRight: '6px' }} /><span className='save'>Save</span></button>
+            <button type="submit" title='Save' disabled> <FaSave size={20} style={{ marginRight: '6px' }} /><span className='save'>Save</span></button>
           </div>
            <div className="form-actions">
-            <button type="reset"> <MdOutlineCancel  size={20} style={{ marginRight: '6px' }} /><span className='cancel'>Cancel</span></button>
+            <button type="reset" title='Cancel'> <MdOutlineCancel size={20} style={{ marginRight: '6px' }} /><span className='cancel'>Cancel</span></button>
           </div>
           <div onClick={toggleForm} className="form-actions">
-            <button type="new"> <MdAddCard size={20} style={{ marginRight: '4px' }} /><span className='new'>New Page</span></button>
+            <button type="new" title='New Page'> <MdAddCard  size={20} style={{ marginRight: '4px' }} /><span className='new'>New Page</span></button>
           </div>
           <div className="form-actions">
-            <button type="search" disabled> <FaSearch  size={20} style={{ marginRight: '4px' }} /><span className='search'>Search</span></button>
+            <button type="search" title='Search' disabled> <FaSearch   size={20} style={{ marginRight: '4px' }} /><span className='search'>Search</span></button>
           </div>
           <div className="form-actions">
-            <button type="delete" disabled> <RiDeleteBinLine  size={24} style={{ marginRight: '4px' }} /><span className='delete'>Delete</span></button>
+            <button type="delete" title='Delete' disabled> <RiDeleteBinLine  size={24} style={{ marginRight: '4px' }} /><span className='delete'>Delete</span></button>
           </div>
           <div className="form-actions">
-            <button type="print" disabled> <MdLocalPrintshop  size={24} style={{ marginRight: '4px' }}/><span className='print'>Print</span></button>
+            <button type="print" title='Print' disabled> <MdLocalPrintshop  size={24} style={{ marginRight: '4px' }}/><span className='print'>Print</span></button>
           </div>
     </div>
   );

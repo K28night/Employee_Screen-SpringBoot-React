@@ -18,7 +18,7 @@ const [dashOpen, setDashOpen] = useState(false);
         <div className="logo">Cloud Stack Solutions</div>
         <div className="header-right">
             <div className="notification" onMouseEnter={() => setNotOpen(!notOpen)} onMouseLeave={() => setNotOpen(!notOpen)}>
-                <IoNotificationsSharp size={24} />
+                <IoNotificationsSharp size={23} />
                 <div className="msgs">0</div>
                 {notOpen && (
       <div className="notification-dropdown">
@@ -29,7 +29,7 @@ const [dashOpen, setDashOpen] = useState(false);
               
         <div>
             <div className="dashboard" onMouseEnter={() => setDashOpen(!dashOpen)} onMouseLeave={() => setDashOpen(!dashOpen)}>
-                <BiSolidCollection size={24} />
+                <BiSolidCollection size={23} />
                 <div className="msgs">0</div>
                 {dashOpen && (
                     <div className="notification-dropdown">

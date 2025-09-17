@@ -9,7 +9,7 @@ function Search() {
                 <div className="heading">Grouping</div>
                 <div className="search-form">
                     <div  className='search-items'>
-                <label htmlFor="">Active-Inactive</label> 
+                <label>Active-Inactive</label> 
                 <input type="checkbox" name="activeInactive" id="activeInactive" /> </div>
                 <button className='search-button' type='submit'>Submit</button>
                 </div>

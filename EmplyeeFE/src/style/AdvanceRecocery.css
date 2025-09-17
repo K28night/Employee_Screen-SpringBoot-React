@@ -38,8 +38,8 @@ h2 {
 }
 
 .code {
-  font-size: 14px;
-  color: #333;
+    font-size: 14px;
+    color: #0066cc;
 }
 
 .check-icon {
@@ -61,7 +61,6 @@ h2 {
 }
 
 .card-shortname {
-
   color: #444;
   display: flex;
   font-size: 14px;

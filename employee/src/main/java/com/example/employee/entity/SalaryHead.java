@@ -1,9 +1,6 @@
 package com.example.employee.entity;
 
 import java.time.LocalDate;
-
-
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -34,7 +31,9 @@ public class SalaryHead {
     
     private LocalDate activeDate;      
     
-    private Authorization authorization;
+
+    private String status;         // e.g., VERIFIED
+    private LocalDate date;        // e.g., 2025-08-21
 
     // Getters and Setters
     public Long getId() {
@@ -94,12 +93,21 @@ public class SalaryHead {
  // Inner class for Authorization info
    
     
-    public Authorization getAuthorization() {
-        return authorization;
-    }
-    public void setAuthorization(Authorization authorization) {
-        this.authorization = authorization;
-    }
+        public String getStatus() {
+            return status;
+        }
+
+        public void setStatus(String status) {
+            this.status = status;
+        }
+
+        public LocalDate getDate() {
+            return date;
+        }
+
+        public void setDate(LocalDate date) {
+            this.date = date;
+        }
     
 
 }

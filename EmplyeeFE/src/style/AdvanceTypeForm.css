@@ -17,12 +17,26 @@
     background-color: white;
     padding: 10px 15px;
     position: absolute;
-    top: 10%;
+    top: 7%;
+    left: 26%;
     width: 581px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     max-height: 90vh;
     border-radius: 4px;
+    animation: slideInDown 0.4s ease-out;
 }
+
+@keyframes slideInDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 /* .main-model-content {
    display:grid;
     grid-template-columns: 1fr 1fr;
@@ -76,8 +90,9 @@
 }
 
 .header-icons  svg {
-    padding-right: 10px;
-    padding-left: 10px;
+padding: 6px 18px 0 10px;
+height: 20px;
+margin-top: 5px;
 }
 
 
@@ -87,7 +102,8 @@
     padding-right: 10px;
     height: 100%; */
     /* padding: 18px; */
-    transition: all 0.3s ease;
+    display: inline-block;
+    transition: all 0.5s ease-in-out;
      
 }
 .header-icons .notifications:hover {
@@ -113,14 +129,16 @@
     transition: all 0.3s ease;
 }
 .header-icons .err-msgs {
-    position: fixed;
-    top: 70px;
+    position: relative;
+    top: -30px;
     background-color: #188bd8;
     color: white;
-    right: 28.5rem;
+    display: flex;
+    right: -1.6rem;
     width: 11px;
     font-size: 11px;
     border-radius: 8px;
+    justify-content: center;
 }
 
 /* .label-section {
@@ -196,15 +214,24 @@ input[type="date"] {
 }
 
 .save-btn {
-  background-color: rgba(5, 129, 5, 0.856);
-  color: white;
-  border: none;
-  padding: 8px 14px;
-  border-radius: 0px;
-  cursor: pointer;
-   outline: none;
+    background-color: rgba(5, 129, 5, 0.856);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 0px;
+    cursor: pointer;
+    outline: none;
 }
 
+.save-btn:hover {
+    background-color: rgb(5, 146, 5);
+    outline: none;
+    border: none;
+}
+.save-btn:disabled {
+    background-color: rgb(97, 155, 31);
+    cursor: not-allowed;
+}
 .cancel-btn {
   background-color: rgba(219, 11, 11, 0.925);
   color: white;

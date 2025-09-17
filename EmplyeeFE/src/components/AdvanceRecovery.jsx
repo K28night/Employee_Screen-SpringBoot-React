@@ -1,51 +1,79 @@
 import React from "react";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import "../style/AdvanceRecocery.css"; 
 import Main from './Main'
+import axios from 'axios';
 import { BsGrid3X3GapFill } from "react-icons/bs";
 import { FaListUl } from "react-icons/fa";
 import { FaRegObjectGroup } from "react-icons/fa";
 import { IoIosSearch } from "react-icons/io";
+import { TiTick } from "react-icons/ti";
 import Search from "./Search";
 import AdvanceTypeForm from "./AdvanceTypeForm";
-
-const advanceTypes = [
-  {
-    code: "MA",
-    name: "Medical Advance",
-    shortName: "MA",
-    description: "Advance for medical reasons",
-    activeDate: "2025-08-20",
-  },
-  {
-    code: "OA",
-    name: "Other Advance",
-    shortName: "OA",
-    description: "Other advances",
-    activeDate: "2025-08-20",
-  },
-  {
-    code: "SA",
-    name: "Salary Advance",
-    shortName: "SA",
-    description: "Salary advance returnable",
-    activeDate: "2025-08-20",
-  },
-  {
-    code: "TA",
-    name: "Travel Advance",
-    shortName: "TA",
-    description: "Advance for travel",
-    activeDate: "2025-08-20",
-  },
-];
-
+import BackToTop from "./BacktoTop";
+import Loading from "./Loading";
 const AdvanceTypeList = () => {
+
+    const [advanceTypes, setAdvanceTypes] = useState([]);
     const [boxView, setBoxView] = useState(true);
-    const [ListView, setListView] = useState(false);
-    const [searchTerm, setSearchTerm] = useState(false);
+    const [listView, setListView] = useState(false);
+    const [showSearch, setShowSearch] = useState(false);
     const [showForm, setShowForm] = useState(false);
-    const toggleForm = () => setShowForm(prev => !prev);
+    const [searchData,setSearchdata] = useState("");
+    const [selectedItem, setSelectedItem] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+// useEffect(() => {
+//   if (!searchData.trim()) { // Only fetch all if search is empty
+//     axios.get("http://localhost:9082/viewAdvanceType")
+//       .then(res => setAdvanceTypes(res.data))
+//       .catch(console.error);
+//   }
+// }, []);
+
+    const handleSearchChange = (e) => {
+        setSearchdata(e.target.value);
+       
+        }
+        useEffect(() => {
+        const delayDebounceFn = setTimeout(() => {
+            if (searchData.trim()) {
+                axios.get(`http://localhost:9082/searchAdvanceType?data=${searchData}`)
+                .then((res) => setAdvanceTypes(res.data))
+                .catch(console.error);
+            }else {
+      // If searchData is empty, get all advance types
+        axios.get("http://localhost:9082/viewAdvanceType")
+        .then((res) => setAdvanceTypes(res.data))
+        .catch(console.error);
+    }
+        }, 200); // debounce delay
+
+        if (showForm) {
+            setLoading(true); // reset loading
+            const timer = setTimeout(() => {
+                setLoading(false);
+            }, 2000);
+
+            return () => clearTimeout(timer); // clean up on unmount
+            }
+
+  return () => clearTimeout(delayDebounceFn);
+}, [searchData,showForm]);
+    const toggleForm = () => {setShowForm(prev => !prev);
+ if (showForm) {
+       setSelectedItem(null);
+  }}
+    const containerStyle = boxView
+  ? { display: 'flex', flexDirection: 'row' }
+  : listView
+    ? { display: 'flex', flexDirection: 'column' }
+    : {};
+    const hanbleSearchChange = (item) => {
+        setSelectedItem(item);
+        toggleForm();
+    }
+
   return (
     <div className="advance-type-page">
     <div className="header-section">
@@ -54,52 +82,61 @@ const AdvanceTypeList = () => {
             <div className="icons">
             <BsGrid3X3GapFill size={24}  
             onClick={() => {setBoxView(!boxView); setListView(false);}}
+            title="Tile View"
             style={boxView ? { color: '#188bd8' } : undefined}
             />
             </div>
             <div className="icons">
-            <FaListUl size={24} 
+            <FaListUl size={24}
+            title="List View" 
             onClick={() => {setListView(true); setBoxView(false);}}
-             style={ListView ?  { color: '#188bd8' }:undefined }
+             style={listView ?  { color: '#188bd8' }:undefined }
             />
             </div>
             <div className="icons">
-            <FaRegObjectGroup size={24}onClick={() => {setSearchTerm(!searchTerm)}}/>
+            <FaRegObjectGroup title="Grouping" size={24} onClick={() => {setShowSearch(!showSearch)}}/>
             </div>
             
         <div className="search-box">
-            <input type="text" placeholder="Search here ..." />
+            <input type="text" name="search" onChange={handleSearchChange} value={searchData} placeholder="Search here ..." />
             <div className="search-icon">
                 <IoIosSearch size={22} style={{ marginLeft: '21px' }}  /></div>
         </div>
         </div>
     </div>
-    <div className={`slide-container ${searchTerm ? 'show' : 'hide'}`}>
+    <div className={`slide-container ${showSearch ? 'show' : 'hide'}`}>
         
       <Search/>
         
         </div>
       <div className="card-grid"
-      style={boxView ? { display:'flex',flexDirection:'row' } : ListView ? { display:'flex',flexDirection:'column' } : undefined}
+      style={containerStyle}
       >
         {advanceTypes.map((item) => (
           <div className="advance-card" 
-          style={ ListView ? { width: '96%', marginRight: '20px'} : undefined}
+          style={ listView ? { width: '96%', marginRight: '20px'} : undefined}
           key={item.code}>
             <div className="card-header">
-              <span className="code">{item.code}</span>
+              <span className="code" style={{cursor:'pointer'}} onClick={() =>{hanbleSearchChange(item)}}>{item.code}</span>
               <div>
-              <span className="check-icon">✔</span>
+              <span className="check-icon"><TiTick /></span>
               <span className="date">{item.activeDate}</span></div>
             </div>
-            <div className="card-title">{item.name}</div>
+            <div className="card-title" style={{cursor:'pointer'}} onClick={() =>{hanbleSearchChange(item)}}>{item.name}</div>
             <div className="card-shortname">{item.shortName}</div>
             <div className="card-description">{item.description}</div>
           </div>
         ))}
       </div>
           <Main toggleForm={toggleForm}/>
-           {showForm && <AdvanceTypeForm toggleForm={toggleForm}/>}
+           {showForm && selectedItem && loading && <Loading />}
+      {showForm && !loading && selectedItem && (
+        <AdvanceTypeForm data={selectedItem} toggleForm={toggleForm} />
+      )}
+      {showForm && !selectedItem &&  (
+        <AdvanceTypeForm data={selectedItem} toggleForm={toggleForm} />
+      )}
+           <BackToTop />
     </div>
   );
 };

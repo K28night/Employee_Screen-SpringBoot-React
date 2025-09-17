@@ -24,8 +24,10 @@ public class AdvanceType {
     @Column(nullable = false)
     private String recoveryHead;       
     private String description;        
-    private LocalDate activeDate;     
-    private Authorization authorization;
+    private LocalDate activeDate;
+    private String status;         // e.g., VERIFIED
+    private LocalDate date;        // e.g., 2025-08-21
+
 
     // Getters and Setters
     public Long getId() {
@@ -70,10 +72,19 @@ public class AdvanceType {
     public void setActiveDate(LocalDate activeDate) {
         this.activeDate = activeDate;
     }
-    public Authorization getAuthorization() {
-        return authorization;
-    }  
-    public void setAuthorization(Authorization authorization) {
-        this.authorization = authorization;
-    }
+    public String getStatus() {
+            return status;
+        }
+
+        public void setStatus(String status) {
+            this.status = status;
+        }
+
+        public LocalDate getDate() {
+            return date;
+        }
+
+        public void setDate(LocalDate date) {
+            this.date = date;
+        }
 }
